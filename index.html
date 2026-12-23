@@ -9,7 +9,7 @@ body{margin:0;padding:16px;background:#0f172a;color:#f8fafc;font-family:sans-ser
 .box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}
 .card{background:#1e293b;border-radius:14px;padding:15px}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:15px;color:#fff;cursor:pointer}
+.btn{width:100%;padding:12px 6px;border:none;border-radius:10px;font-weight:700;font-size:14px;color:#fff;cursor:pointer}
 .btn:disabled{opacity:.35}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dot{width:24px;height:24px;border-radius:50%;background:#334155;display:inline-block}
@@ -25,16 +25,20 @@ select{background:#0f172a;color:#fff;border:1px solid #475569;padding:5px;border
   <div class="card" style="text-align:center">
     <h2 style="margin:0">TOM SMART CONTROL</h2>
     <small id="sub" style="color:#94a3b8">Disconnesso</small>
-    <button class="btn" style="background:#3b82f6;margin-top:10px" onclick="connetti()">CONNETTI DISPOSITIVO</button>
+    <button class="btn" style="background:#3b82f6;margin-top:10px;padding:13px" onclick="connetti()">CONNETTI DISPOSITIVO</button>
   </div>
   <div class="card">
-    <div class="row"><span>Stato Luce</span><b id="lTxt">SPENTO</b></div>
+    <div class="row"><span>Stato Barra LED</span><b id="lTxt">SPENTO</b></div>
     <div class="row" style="background:#0f172a;padding:10px;border-radius:8px"><span id="dot" class="dot"></span><small id="lDesc">Nessuna luce attiva</small></div>
+    <div class="grid" style="margin-bottom:8px">
+      <button id="bRf" class="btn" style="background:#dc2626" disabled onclick="invia('RED_SOLID')">ROSSO FISSO</button>
+      <button id="bRl" class="btn" style="background:#ef4444" disabled onclick="invia('RED_BLINK')">ROSSO LAMP.</button>
+    </div>
     <div class="grid">
-      <button id="bOn" class="btn" style="background:#22c55e" disabled onclick="invia('ON')">ACCENDI</button>
+      <button id="bWh" class="btn" style="background:#e2e8f0;color:#0f172a" disabled onclick="invia('WHITE')">BIANCO FISSO</button>
       <button id="bSt" class="btn" style="background:#f59e0b;color:#000" disabled onclick="invia('STBY')">STAND-BY</button>
     </div>
-    <button id="bOf" class="btn" style="background:#ef4444;margin-top:8px" disabled onclick="invia('OFF')">SPEGNI TOTALE</button>
+    <button id="bOf" class="btn" style="background:#7f1d1d;margin-top:8px" disabled onclick="invia('OFF')">SPEGNI TOTALE</button>
   </div>
   <div class="card">
     <div class="row"><span>Batteria</span><b id="bat">-- % (-- V)</b></div>
@@ -79,21 +83,24 @@ async function connetti(){
     setBtns(true);invia('STAT');
   }catch(e){alert("Errore BLE: "+e);}
 }
-function setBtns(s){['bOn','bSt','bOf','bZ','bC'].forEach(i=>document.getElementById(i).disabled=!s);}
+function setBtns(s){['bRf','bRl','bWh','bSt','bOf','bZ','bC'].forEach(i=>document.getElementById(i).disabled=!s);}
 async function invia(c){
   if(!chr)return;
   await chr.writeValue(new TextEncoder().encode(c));tMove=Date.now();
-  if(c=='ON'){on=true;ui("ACCESO","red","Luce attiva");}
-  if(c=='STBY'){on=false;ui("STAND-BY","","LED spenti");}
+  if(c=='RED_SOLID'){on=true;ui("ROSSO FISSO","red","27 LED Rossi fissi");}
+  if(c=='RED_BLINK'){on=true;ui("ROSSO LAMP.","red","27 LED Rossi lampeggianti");}
+  if(c=='WHITE'){on=true;ui("BIANCO FISSO","white","15 LED Centrali Bianchi");}
+  if(c=='STBY'){on=false;ui("STAND-BY","","Barra spenta (BLE attivo)");}
   if(c=='OFF'){on=false;ui("SPENTO","","Alimentazione tagliata");}
 }
 async function ruolo(r){if(confirm("Impostare "+r+"?")){await invia(r);alert("Salvato! Riconnetti tra 3 sec.");}}
 function rxData(e){
   let m=new TextDecoder().decode(e.target.value);
   m.split(';').forEach(p=>{
-    if(p=='L:RED'){on=true;ui("ROSSO","red","LED Rosso");}
-    if(p=='L:WHITE'){on=true;ui("BIANCO","white","LED Bianco");}
-    if(p=='L:OFF'){on=false;ui("STAND-BY","","LED spenti");}
+    if(p=='L:RED_SOLID'){on=true;ui("ROSSO FISSO","red","27 LED Rossi fissi");}
+    if(p=='L:RED_BLINK'){on=true;ui("ROSSO LAMP.","red","27 LED Rossi lampeggianti");}
+    if(p=='L:WHITE'){on=true;ui("BIANCO FISSO","white","15 LED Centrali Bianchi");}
+    if(p=='L:OFF'){on=false;ui("STAND-BY","","Barra spenta");}
     if(p.startsWith('B:')){let v=parseInt(p.slice(2));document.getElementById('fill').style.width=v+'%';document.getElementById('bat').dataset.p=v;}
     if(p.startsWith('V:')){document.getElementById('bat').textContent=(document.getElementById('bat').dataset.p||'--')+'% ('+p.slice(2)+'V)';}
   });
