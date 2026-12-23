@@ -1,268 +1,111 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <title>TOM Control</title>
-  <style>
-    :root {
-      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
-      --primary: #3b82f6; --success: #22c55e; --danger: #ef4444; --warning: #f59e0b;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
-    }
-    .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
-    .header { text-align: center; padding: 6px 0; }
-    .header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
-    .header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
-    .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #334155; color: var(--muted); }
-    .badge.connected { background: rgba(34, 197, 94, 0.2); color: var(--success); }
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 0.95rem;
-      font-weight: 700; cursor: pointer; transition: transform 0.1s, opacity 0.2s; color: #fff;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-connect { background: var(--primary); }
-    .btn-on { background: var(--success); }
-    .btn-standby { background: var(--warning); color: #0f172a; }
-    .btn-off { background: var(--danger); margin-top: 8px; }
-    .btn-role { background: #334155; border: 1px solid #475569; font-size: 0.85rem; padding: 10px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .led-box { display: flex; align-items: center; gap: 12px; background: #0f172a; padding: 12px; border-radius: 12px; }
-    .led-dot { width: 26px; height: 26px; border-radius: 50%; background: #334155; transition: all 0.3s; }
-    .led-dot.red { background: #ef4444; box-shadow: 0 0 16px #ef4444; }
-    .led-dot.white { background: #ffffff; box-shadow: 0 0 16px #ffffff; }
-    .batt-bar-bg { width: 100%; height: 12px; background: #0f172a; border-radius: 6px; overflow: hidden; margin-top: 8px; }
-    .batt-bar-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.4s; }
-    .small-label { font-size: 0.8rem; color: var(--muted); }
-    .val-text { font-size: 1.05rem; font-weight: 700; }
-    select { background: #0f172a; color: #fff; border: 1px solid #334155; padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TOM Control</title>
+<style>
+body{margin:0;padding:16px;background:#0f172a;color:#f8fafc;font-family:sans-serif;display:flex;justify-content:center}
+.box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}
+.card{background:#1e293b;border-radius:14px;padding:15px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:15px;color:#fff;cursor:pointer}
+.btn:disabled{opacity:.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dot{width:24px;height:24px;border-radius:50%;background:#334155;display:inline-block}
+.red{background:#ef4444;box-shadow:0 0 12px #ef4444}
+.white{background:#fff;box-shadow:0 0 12px #fff}
+.bar{width:100%;height:10px;background:#0f172a;border-radius:5px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0%;background:#22c55e}
+select{background:#0f172a;color:#fff;border:1px solid #475569;padding:5px;border-radius:6px}
+</style>
 </head>
 <body>
-
-<div class="container">
-  <div class="header">
-    <h1>TOM SMART CONTROL</h1>
-    <p id="deviceNameHeader">Nessun dispositivo connesso</p>
+<div class="box">
+  <div class="card" style="text-align:center">
+    <h2 style="margin:0">TOM SMART CONTROL</h2>
+    <small id="sub" style="color:#94a3b8">Disconnesso</small>
+    <button class="btn" style="background:#3b82f6;margin-top:10px" onclick="connetti()">CONNETTI DISPOSITIVO</button>
   </div>
-
-  <!-- Connessione BLE -->
   <div class="card">
-    <div class="status-row">
-      <span class="small-label">Stato Bluetooth</span>
-      <span id="bleBadge" class="badge">DISCONNESSO</span>
+    <div class="row"><span>Stato Luce</span><b id="lTxt">SPENTO</b></div>
+    <div class="row" style="background:#0f172a;padding:10px;border-radius:8px"><span id="dot" class="dot"></span><small id="lDesc">Nessuna luce attiva</small></div>
+    <div class="grid">
+      <button id="bOn" class="btn" style="background:#22c55e" disabled onclick="invia('ON')">ACCENDI</button>
+      <button id="bSt" class="btn" style="background:#f59e0b;color:#000" disabled onclick="invia('STBY')">STAND-BY</button>
     </div>
-    <button id="btnConnect" class="btn btn-connect" onclick="connettiBLE()">CONNETTI DISPOSITIVO</button>
+    <button id="bOf" class="btn" style="background:#ef4444;margin-top:8px" disabled onclick="invia('OFF')">SPEGNI TOTALE</button>
   </div>
-
-  <!-- Controllo Luci -->
   <div class="card">
-    <div class="status-row">
-      <span class="small-label">Stato Luce Attuale</span>
-      <span id="ledStateText" class="val-text">SPENTO</span>
-    </div>
-    <div class="led-box" style="margin-bottom: 12px;">
-      <div id="ledVisual" class="led-dot"></div>
-      <div>
-        <div id="ledDesc" style="font-weight: 600; font-size: 0.95rem;">Nessuna luce attiva</div>
-        <div class="small-label">Sincronizzazione istantanea BLE</div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <button id="btnOn" class="btn btn-on" disabled onclick="inviaComando('ON')">ACCENDI</button>
-      <button id="btnStandby" class="btn btn-standby" disabled onclick="inviaComando('STBY')">STAND-BY</button>
-    </div>
-    <button id="btnOff" class="btn btn-off" disabled onclick="inviaComando('OFF')">SPEGNI HARDWARE (TOTALE)</button>
+    <div class="row"><span>Batteria</span><b id="bat">-- % (-- V)</b></div>
+    <div class="bar"><div id="fill" class="fill"></div></div>
   </div>
-
-  <!-- Batteria -->
   <div class="card">
-    <div class="status-row" style="margin-bottom: 2px;">
-      <span class="small-label">Carica Batteria</span>
-      <span id="battText" class="val-text">-- % (-- V)</span>
-    </div>
-    <div class="batt-bar-bg">
-      <div id="battFill" class="batt-bar-fill"></div>
-    </div>
-  </div>
-
-  <!-- Auto-OFF Smartphone -->
-  <div class="card">
-    <div class="status-row">
-      <span class="small-label">Auto-OFF Smartphone Fermo</span>
-      <select id="timeoutSelect" onchange="resetTimerMovimento()">
-        <option value="1">1 min (Test Demo)</option>
-        <option value="15" selected>15 min (Jogging)</option>
-        <option value="40">40 min (Standard)</option>
-        <option value="0">Disattivato</option>
+    <div class="row"><span>Auto-OFF Fermo</span>
+      <select id="tSel" onchange="tMove=Date.now()">
+        <option value="1">1 min (Demo)</option>
+        <option value="15" selected>15 min</option>
+        <option value="40">40 min</option>
+        <option value="0">Off</option>
       </select>
     </div>
-    <div class="status-row" style="margin-bottom: 0;">
-      <span class="small-label" id="motionStatus">In attesa sensori telefono...</span>
-      <span class="val-text" id="countdownText">--:--</span>
-    </div>
+    <div class="row" style="margin:0"><small id="mTxt">In attesa...</small><b id="cnt">--:--</b></div>
   </div>
-
-  <!-- Configurazione Ruolo Cliente (Zaino / Casco) -->
   <div class="card">
-    <div class="status-row">
-      <span class="small-label">Configurazione Ruolo Unità</span>
-      <span class="small-label">1 clic per associare</span>
-    </div>
-    <div class="grid-2">
-      <button id="btnRoleZaino" class="btn btn-role" disabled onclick="impostaRuolo('ZAINO')">IMPOSTA ZAINO</button>
-      <button id="btnRoleCasco" class="btn btn-role" disabled onclick="impostaRuolo('CASCO')">IMPOSTA CASCO</button>
+    <div class="grid">
+      <button id="bZ" class="btn" style="background:#334155" disabled onclick="ruolo('ZAINO')">IMPOSTA ZAINO</button>
+      <button id="bC" class="btn" style="background:#334155" disabled onclick="ruolo('CASCO')">IMPOSTA CASCO</button>
     </div>
   </div>
 </div>
-
 <script>
-  const SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
-  const CHAR_UUID    = "0000ffe1-0000-1000-8000-00805f9b34fb";
-
-  let bleDevice = null;
-  let bleChar = null;
-  let lastPhoneMove = Date.now();
-  let lastAcc = { x: 0, y: 0, z: 0 };
-  let isLightOn = false;
-
-  async function connettiBLE() {
-    try {
-      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        await DeviceMotionEvent.requestPermission();
-      }
-      avviaSensoreMovimento();
-
-      bleDevice = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [SERVICE_UUID] }],
-        optionalServices: [SERVICE_UUID]
-      });
-
-      bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-      const server = await bleDevice.gatt.connect();
-      const service = await server.getPrimaryService(SERVICE_UUID);
-      bleChar = await service.getCharacteristic(CHAR_UUID);
-
-      await bleChar.startNotifications();
-      bleChar.addEventListener('characteristicvaluechanged', onDataFromTom);
-
-      document.getElementById('bleBadge').textContent = "CONNESSO";
-      document.getElementById('bleBadge').classList.add('connected');
-      document.getElementById('deviceNameHeader').textContent = "Connesso a: " + (bleDevice.name || "TOM");
-      document.getElementById('btnConnect').textContent = "CAMBIA DISPOSITIVO";
-      abilitaBottoni(true);
-
-      inviaComando("STAT");
-    } catch (err) {
-      alert("Connessione annullata: " + err);
-    }
-  }
-
-  function onDisconnected() {
-    document.getElementById('bleBadge').textContent = "DISCONNESSO";
-    document.getElementById('bleBadge').classList.remove('connected');
-    document.getElementById('deviceNameHeader').textContent = "Dispositivo disconnesso";
-    abilitaBottoni(false);
-    aggiornaUI("SPENTO", "none", "Scheda scollegata o in riavvio");
-  }
-
-  function abilitaBottoni(stato) {
-    ['btnOn', 'btnStandby', 'btnOff', 'btnRoleZaino', 'btnRoleCasco'].forEach(id => {
-      document.getElementById(id).disabled = !stato;
+const S="0000ffe0-0000-1000-8000-00805f9b34fb",C="0000ffe1-0000-1000-8000-00805f9b34fb";
+let dev,chr,tMove=Date.now(),acc={x:0,y:0,z:0},on=false;
+async function connetti(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission();
+    window.addEventListener('devicemotion',e=>{
+      let a=e.accelerationIncludingGravity;if(!a)return;
+      if(Math.abs(a.x-acc.x)+Math.abs(a.y-acc.y)+Math.abs(a.z-acc.z)>1.8){tMove=Date.now();document.getElementById('mTxt').textContent="In movimento";}
+      acc={x:a.x,y:a.y,z:a.z};
     });
-  }
-
-  async function impostaRuolo(ruolo) {
-    if (!confirm("Vuoi impostare questa unità come " + ruolo + "? La scheda si riavvierà con il nuovo nome.")) return;
-    await inviaComando(ruolo);
-    alert("Ruolo " + ruolo + " salvato! Attendi 3 secondi e premi CONNETTI DISPOSITIVO per vederlo aggiornato.");
-  }
-
-  async function inviaComando(cmd) {
-    if (!bleChar) return;
-    try {
-      const encoder = new TextEncoder();
-      await bleChar.writeValue(encoder.encode(cmd));
-      resetTimerMovimento();
-
-      if (cmd === 'ON') { isLightOn = true; aggiornaUI("ACCESO (ROSSO)", "red", "Luce posizione/jogging attiva"); }
-      else if (cmd === 'STBY') { isLightOn = false; aggiornaUI("STAND-BY", "none", "LED spenti - Pronto alla riaccensione"); }
-      else if (cmd === 'OFF') { isLightOn = false; aggiornaUI("SPENTO", "none", "Alimentazione scollegata"); }
-    } catch (e) {
-      console.error("Errore invio:", e);
-    }
-  }
-
-  function onDataFromTom(event) {
-    const decoder = new TextDecoder();
-    const msg = decoder.decode(event.target.value);
-    const parts = msg.split(';');
-    let battPct = null, battVolt = null;
-
-    parts.forEach(p => {
-      if (p.startsWith('L:')) {
-        const l = p.substring(2);
-        if (l === 'RED')   { isLightOn = true; aggiornaUI("ACCESO (ROSSO)", "red", "LED Rosso attivo"); }
-        if (l === 'WHITE') { isLightOn = true; aggiornaUI("ACCESO (BIANCO)", "white", "LED Bianco attivo"); }
-        if (l === 'OFF')   { isLightOn = false; aggiornaUI("STAND-BY", "none", "LED spenti - In attesa comando"); }
-      }
-      if (p.startsWith('B:')) battPct = parseInt(p.substring(2));
-      if (p.startsWith('V:')) battVolt = p.substring(2);
-    });
-
-    if (battPct !== null) {
-      document.getElementById('battText').textContent = `${battPct}% (${battVolt || '--'}V)`;
-      const fill = document.getElementById('battFill');
-      fill.style.width = `${Math.min(100, Math.max(0, battPct))}%`;
-     fill.style.background = battPct > 25 ? '#22c55e' : '#ef4444';
+    dev=await navigator.bluetooth.requestDevice({filters:[{services:[S]}],optionalServices:[S]});
+    dev.addEventListener('gattserverdisconnected',()=>{setBtns(false);document.getElementById('sub').textContent="Disconnesso";});
+    let srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(S);
+    chr=await svc.getCharacteristic(C);
+    await chr.startNotifications();
+    chr.addEventListener('characteristicvaluechanged',rxData);
+    document.getElementById('sub').textContent="Connesso: "+(dev.name||"TOM");
+    setBtns(true);invia('STAT');
+  }catch(e){alert("Errore BLE: "+e);}
 }
+function setBtns(s){['bOn','bSt','bOf','bZ','bC'].forEach(i=>document.getElementById(i).disabled=!s);}
+async function invia(c){
+  if(!chr)return;
+  await chr.writeValue(new TextEncoder().encode(c));tMove=Date.now();
+  if(c=='ON'){on=true;ui("ACCESO","red","Luce attiva");}
+  if(c=='STBY'){on=false;ui("STAND-BY","","LED spenti");}
+  if(c=='OFF'){on=false;ui("SPENTO","","Alimentazione tagliata");}
 }
-function aggiornaUI(titolo, ledClass, desc) {
-document.getElementById('ledStateText').textContent = titolo;
-document.getElementById('ledDesc').textContent = desc;
-const dot = document.getElementById('ledVisual');
-dot.className = 'led-dot';
-if (ledClass === 'red') dot.classList.add('red');
-if (ledClass === 'white') dot.classList.add('white');
+async function ruolo(r){if(confirm("Impostare "+r+"?")){await invia(r);alert("Salvato! Riconnetti tra 3 sec.");}}
+function rxData(e){
+  let m=new TextDecoder().decode(e.target.value);
+  m.split(';').forEach(p=>{
+    if(p=='L:RED'){on=true;ui("ROSSO","red","LED Rosso");}
+    if(p=='L:WHITE'){on=true;ui("BIANCO","white","LED Bianco");}
+    if(p=='L:OFF'){on=false;ui("STAND-BY","","LED spenti");}
+    if(p.startsWith('B:')){let v=parseInt(p.slice(2));document.getElementById('fill').style.width=v+'%';document.getElementById('bat').dataset.p=v;}
+    if(p.startsWith('V:')){document.getElementById('bat').textContent=(document.getElementById('bat').dataset.p||'--')+'% ('+p.slice(2)+'V)';}
+  });
 }
-function avviaSensoreMovimento() {
-window.addEventListener('devicemotion', (event) => {
-const acc = event.accelerationIncludingGravity;
-if (!acc) return;
-const delta = Math.abs(acc.x - lastAcc.x) + Math.abs(acc.y - lastAcc.y) + Math.abs(acc.z - lastAcc.z);
-lastAcc = { x: acc.x, y: acc.y, z: acc.z };
-if (delta > 1.8) {
-lastPhoneMove = Date.now();
-document.getElementById('motionStatus').textContent = "Movimento rilevato (Attivo)";
-}
-});
-}
-function resetTimerMovimento() { lastPhoneMove = Date.now(); }
-setInterval(() => {
-const mins = parseInt(document.getElementById('timeoutSelect').value);
-if (mins === 0 || !bleChar || !isLightOn) {
-document.getElementById('countdownText').textContent = "--:--";
-return;
-}
-const elapsedSec = Math.floor((Date.now() - lastPhoneMove) / 1000);
-const remSec = Math.max(0, (mins * 60) - elapsedSec);
-document.getElementById('countdownText').textContent = ${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')};
-if (elapsedSec > 5) document.getElementById('motionStatus').textContent = "Telefono fermo (Conto alla rovescia)";
-if (remSec === 0) {
-document.getElementById('motionStatus').textContent = "Auto-OFF inviato per inattività!";
-inviaComando("STBY");
-lastPhoneMove = Date.now();
-}
-}, 1000);
+function ui(t,c,d){document.getElementById('lTxt').textContent=t;document.getElementById('lDesc').textContent=d;document.getElementById('dot').className='dot '+c;}
+setInterval(()=>{
+  let m=parseInt(document.getElementById('tSel').value);
+  if(!m||!chr||!on){document.getElementById('cnt').textContent="--:--";return;}
+  let r=Math.max(0,m*60-Math.floor((Date.now()-tMove)/1000));
+  document.getElementById('cnt').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');
+  if(r==0){invia('STBY');tMove=Date.now();}
+},1000);
 </script>
 </body>
 </html>
